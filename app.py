@@ -18,10 +18,8 @@ def connect():
 
 def check(url):
     try:
-        urllib.request.urlopen(url, timeout=3)
-        return "up"
-    except urllib.error.HTTPError:
-        return "up"
+        with urllib.request.urlopen(url, timeout=3) as r:
+            return "up" if r.status == 200 else "down"
     except Exception:
         return "down"
 
