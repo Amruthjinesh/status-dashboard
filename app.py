@@ -4,6 +4,7 @@ import threading
 import urllib.request
 import urllib.error
 import psycopg
+import socket
 from flask import Flask
 
 DB_HOST = os.getenv("DB_HOST", "postgres")
@@ -18,10 +19,14 @@ def connect():
 
 def check(url):
     try:
+        if url.startswith("ssh://"):
+            with socket.create_connection((url[6:], 22), timeout=3) as s:
+                return "up" if s.recv(4) == b"SSH-" else "down"
         with urllib.request.urlopen(url, timeout=3) as r:
             return "up" if r.status == 200 else "down"
     except Exception:
         return "down"
+
 
 def save(name, status):
     with connect() as conn:
